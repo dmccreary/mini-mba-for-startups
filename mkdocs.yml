@@ -8,11 +8,15 @@ site_description: 'An interactive intelligent textbook guiding St. Olaf students
 site_author: 'Dan McCreary'
 site_url: 'https://dmccreary.github.io/mini-mba-for-startups/'
 
-# Hooks — runs local Python before/after page processing
-# social_override.py lets per-page `image:` frontmatter override the auto-
-# generated social card URL for og:image and twitter:image meta tags.
+# Hooks — runs local Python before/after page processing.
+# MkDocs-only: Zensical does not run `hooks:` at all. The social-preview
+# override (per-page `image:` frontmatter -> og:image/twitter:image meta
+# tags) now lives in overrides/main.html (theme.custom_dir below) instead,
+# since that works identically on both builders. The one hook left here
+# just warns when this book is previewed with `mkdocs serve` instead of
+# `zensical serve` (see hooks/mkdocs_serve_warning.py).
 hooks:
-  - plugins/social_override.py
+  - hooks/mkdocs_serve_warning.py
 
 # Repository
 repo_name: 'GitHub Repo'
@@ -68,6 +72,12 @@ nav:
 # Theme configuration
 theme:
   name: material
+  # `variant: classic` tells Zensical to render the Material-for-MkDocs look;
+  # mkdocs-material itself ignores this key (harmless under the old builder).
+  variant: classic
+  # overrides/main.html extends base.html's extrahead block for the social
+  # preview meta tags described above.
+  custom_dir: overrides
   # Once a logo is generated, point this at docs/img/logo.png or a mascot pose:
   logo: img/mascot/neutral.png
   # favicon: img/favicon.ico
@@ -141,19 +151,16 @@ extra_css:
 extra_javascript:
   - js/pronounce.js
 
-# Exclude prompt scratch files and TODOs from build/search/sitemap
+# Exclude prompt scratch files and TODOs from build/search/sitemap.
+# Substring-match globs (not prefix-anchored) so a variant like
+# `mascot-image-prompts.md` is still caught.
 exclude_docs: |
-  **/image-prompt*.md
-  **/image-prompts*.md
-  **/cover-prompt.md
+  **/*image-prompt*.md
+  **/*cover-prompt*.md
   **/TODO.md
+  **/TODO.txt
   **/logs/*.md
   img/mascot/character-sheet.md
-
-# Rebuild on changes during `mkdocs serve`
-watch:
-  - docs
-  - mkdocs.yml
 
 # Extra
 extra:
